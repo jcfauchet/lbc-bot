@@ -51,6 +51,8 @@ const KNOWN_MAKERS = [
   'roche bobois', 'ligne roset', 'fontana arte', 'b&b italia', 'poltrona frau',
   'thonet', 'fritz hansen', 'herman miller', 'airborne', 'steiner', 'disderot',
   'bieffeplast',
+  // Emailed in Nov 2026 and voted down with "the designer is already named".
+  'le klint', 'erik hansen', 'helena tynell', 'tynell', 'hyllinge', 'hebi',
 ] as const
 
 const MAKER_PATTERNS = KNOWN_MAKERS.map(

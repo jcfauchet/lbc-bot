@@ -43,6 +43,13 @@ describe('hasKnownDesignerAttribution', () => {
     expect(hasKnownDesignerAttribution('Fauteuil Alky par Giancarlo Piretti 1970')).toBe(true)
   })
 
+  it('flags the makers voted down in Nov 2026 for being already named', () => {
+    expect(hasKnownDesignerAttribution('Applique d’Erik Hansen pour Le Klint 1950')).toBe(true)
+    expect(hasKnownDesignerAttribution('Lampe design années 70 Hebi')).toBe(true)
+    expect(hasKnownDesignerAttribution('Paire de fauteuils scandinaves par Hyllinge Mobler')).toBe(true)
+    expect(hasKnownDesignerAttribution('Plafonnier applique vintage Hillebrand par Héléna Tynell')).toBe(true)
+  })
+
   it('flags explicit attribution verbs followed by a name', () => {
     expect(hasKnownDesignerAttribution('Très belle table en pierre de lave signée Barrois')).toBe(true)
     expect(hasKnownDesignerAttribution('Commode estampillée Jansen')).toBe(true)
