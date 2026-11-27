@@ -68,6 +68,7 @@ export class PrismaSearchRepository implements ISearchRepository {
       name: raw.name,
       url: raw.url,
       isActive: raw.isActive,
+      priority: raw.priority ?? 1,
       lastScrapedAt: raw.lastScrapedAt ?? null,
       createdAt: raw.createdAt,
       updatedAt: raw.updatedAt,

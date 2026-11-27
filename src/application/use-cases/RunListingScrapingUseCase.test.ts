@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { RunListingScrapingUseCase } from './RunListingScrapingUseCase'
+import { RunListingScrapingUseCase, pickDueSearches } from './RunListingScrapingUseCase'
+import { Search } from '@/domain/entities/Search'
 import { Listing } from '@/domain/entities/Listing'
 import { ScrapedListing } from '@/infrastructure/scraping/types'
 import { DataDomeBlockedError } from '@/domain/services/IListingSource'
@@ -223,5 +224,30 @@ describe('RunListingScrapingUseCase', () => {
       ['search-1', 'ok', 2],
       ['search-2', 'blocked', 0],
     ])
+  })
+})
+
+describe('pickDueSearches', () => {
+  const now = new Date('2026-11-27T12:00:00Z')
+  const search = (name: string, hoursAgo: number | null, priority = 1) =>
+    Search.fromPersistence({
+      id: name, name, url: 'u', isActive: true, priority,
+      lastScrapedAt: hoursAgo === null ? null : new Date(now.getTime() - hoursAgo * 3_600_000),
+      createdAt: now, updatedAt: now,
+    })
+
+  it('takes the searches that waited longest', () => {
+    const picked = pickDueSearches([search('a', 1), search('b', 3), search('c', 2)], 2, now)
+    expect(picked.map((s) => s.name)).toEqual(['b', 'c'])
+  })
+
+  it('counts the wait of a priority search several times', () => {
+    const picked = pickDueSearches([search('cold', 2.5), search('hot', 1.5, 2)], 1, now)
+    expect(picked.map((s) => s.name)).toEqual(['hot'])
+  })
+
+  it('puts never-scraped searches first', () => {
+    const picked = pickDueSearches([search('old', 48, 2), search('new', null)], 1, now)
+    expect(picked.map((s) => s.name)).toEqual(['new'])
   })
 })

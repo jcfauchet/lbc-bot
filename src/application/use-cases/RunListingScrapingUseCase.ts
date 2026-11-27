@@ -10,6 +10,24 @@ import { Search } from '@/domain/entities/Search'
 import { ScrapedListing } from '@/infrastructure/scraping/types'
 import type { IPipelineTrackingRepository, ScrapeOutcome } from '@/domain/repositories/IPipelineTrackingRepository'
 
+/**
+ * The searches one run visits: the most overdue first, where a search's wait
+ * since its last scrape counts `priority` times. A priority-2 search therefore
+ * comes round twice as often as a priority-1 one, for the same number of
+ * requests per run. Never-scraped searches go first.
+ */
+export function pickDueSearches(searches: Search[], max: number, now: Date = new Date()): Search[] {
+  const overdue = (search: Search): number =>
+    search.lastScrapedAt
+      ? (now.getTime() - search.lastScrapedAt.getTime()) * (search.priority ?? 1)
+      : Number.POSITIVE_INFINITY
+  return searches
+    .map((search, index) => ({ search, index, overdue: overdue(search) }))
+    .sort((a, b) => (a.overdue === b.overdue ? a.index - b.index : b.overdue - a.overdue))
+    .slice(0, max)
+    .map(({ search }) => search)
+}
+
 export class RunListingScrapingUseCase {
   constructor(
     private searchRepository: ISearchRepository,
@@ -63,9 +81,8 @@ export class RunListingScrapingUseCase {
     updatedListings: number
   }> {
     const activeSearches = await this.searchRepository.findActive()
-    // findActive orders by lastScrapedAt, so the slice is always the most
-    // starved searches; the rest come first next run.
-    const searches = activeSearches.slice(0, this.maxSearchesPerRun)
+    // The most overdue searches, weighted by priority; the rest come first next run.
+    const searches = pickDueSearches(activeSearches, this.maxSearchesPerRun)
     const startedAt = Date.now()
 
     let newListings = 0
@@ -75,8 +92,8 @@ export class RunListingScrapingUseCase {
     for (const search of searches) {
       const elapsed = Date.now() - startedAt
       if (elapsed > this.maxRunMillis) {
-        // Leaving the rest for the next run costs nothing: findActive orders by
-        // lastScrapedAt, so whatever is skipped here is picked first next time.
+        // Leaving the rest for the next run costs nothing: whatever is skipped
+        // here is the most overdue next time.
         console.log(
           `Run budget spent after ${Math.round(elapsed / 1000)}s — ` +
             `${searches.length - searchesScraped} search(es) deferred to the next run`

@@ -3,6 +3,8 @@ export interface SearchProps {
   name: string
   url: string
   isActive: boolean
+  /** Scrape weight: priority 2 is visited twice as often as priority 1. */
+  priority?: number
   /** When this search was last scraped; null when never scraped. */
   lastScrapedAt?: Date | null
   createdAt: Date
@@ -39,6 +41,10 @@ export class Search {
 
   get isActive(): boolean {
     return this.props.isActive
+  }
+
+  get priority(): number {
+    return this.props.priority ?? 1
   }
 
   get createdAt(): Date {

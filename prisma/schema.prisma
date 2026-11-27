@@ -11,6 +11,8 @@ model Search {
   name          String
   url           String
   isActive      Boolean   @default(true)
+  /// Scrape weight: a search with priority 2 is visited twice as often as one with 1.
+  priority      Int       @default(1)
   lastScrapedAt DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
