@@ -1,18 +1,20 @@
 import type { RankingCandidate, RankedPick } from '@/domain/services/ISelectionRanker'
 
 export const RANKING_PROMPT = [
-  'You are helping a vintage furniture & decor reseller spend a very scarce research',
-  'budget: only a couple of the listings below can be investigated further today.',
-  'They have all already passed a first triage, so they all look plausible — your job',
-  'is to RANK them against each other and keep only the safest bets.',
+  'You are helping a vintage furniture & decor reseller decide which of the listings',
+  'below deserve a paid identification search. They have all already passed a first',
+  'triage, so they all look plausible. Your job is to RANK them against each other,',
+  'best first. The caller investigates them in your order until its budget runs out,',
+  'so the order matters more than the cut.',
   'Prefer the piece you are most confident is genuinely vintage, designer or finely',
   'crafted — distinctive form, materials, construction, patina — over the piece with',
   'the most spectacular apparent bargain. An implausibly large gap between the asking',
   'price and the apparent value usually means the piece is not what it looks like.',
-  'Reject outright anything mass-market, modern, reproduction, or damaged beyond',
-  'value, however cheap it is.',
-  'Set worthCredit to false for any candidate you would not spend the budget on, and',
-  'do not pad the list: returning fewer picks is better than returning a weak one.',
+  'Set worthCredit to false only for what is clearly not worth a search: mass-market,',
+  'modern, reproduction, or damaged beyond value, however cheap it is. Keep',
+  'worthCredit true for every other candidate, even the ones you rank low: an',
+  'unexamined listing expires, and the search itself is what tells a known model',
+  'from a look-alike.',
   'Reply with strict JSON, best candidate first:',
   '{"picks":[{"candidate":<number>,"worthCredit":<true|false>,"reason":"<short>"}]}',
 ].join(' ')
